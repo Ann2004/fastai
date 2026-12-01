@@ -26,7 +26,7 @@ class CamelModel(BaseModel):
     )
 
 
-class UserMe(CamelModel):
+class UserDetailsResponse(CamelModel):
     email: EmailStr = Field(description="Email пользователя")
     is_active: bool = Field(description="Активен ли аккаунт")
     profile_id: str = Field(description="ID профиля")
@@ -64,7 +64,7 @@ SITE_EXAMPLE = {
 }
 
 
-class Site(CamelModel):
+class SiteResponse(CamelModel):
     created_at: datetime = Field(description="Дата создания")
     html_code_download_url: str = Field(description="URL для скачивания HTML")
     html_code_url: str = Field(description="URL HTML-кода")
@@ -81,11 +81,11 @@ class Site(CamelModel):
     )
 
 
-class SiteList(CamelModel):
-    sites: list[Site]
+class GeneratedSitesResponse(CamelModel):
+    sites: list[SiteResponse]
 
 
-class SiteCreateIn(CamelModel):
+class CreateSiteRequest(CamelModel):
     prompt: str = Field(description="Промпт генерации")
     title: SiteTitle | None = Field(
         default=None,
@@ -106,7 +106,7 @@ class SiteCreateIn(CamelModel):
     )
 
 
-class SiteGenerateIn(CamelModel):
+class SiteGenerationRequest(CamelModel):
     prompt: str = Field(description="Промпт генерации")
 
     model_config = ConfigDict(

@@ -161,6 +161,7 @@ async def stream_generated_site(
                         Body=html_to_save.encode("utf-8"),
                         ContentType="text/html; charset=utf-8",
                         ContentDisposition="inline",
+                        CacheControl="no-cache, must-revalidate",
                     )
                     logger.info(
                         "HTML загружен в S3: %s/%s (%d байт)",
@@ -177,6 +178,7 @@ async def stream_generated_site(
                         Body=screenshot_bytes,
                         ContentType=SCREENSHOT_CONTENT_TYPE,
                         ContentDisposition="inline",
+                        CacheControl="no-cache, must-revalidate",
                     )
                     logger.info(
                         "Скриншот загружен в S3: %s/%s (%d байт)",

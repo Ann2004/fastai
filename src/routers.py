@@ -3,14 +3,21 @@ from typing import Annotated
 from fastapi import APIRouter, Path as FastPath, Request
 from fastapi.responses import StreamingResponse
 
-from schemas import SITE_EXAMPLE, Site, SiteCreateIn, SiteGenerateIn, SiteList, UserMe
+from schemas import (
+    SITE_EXAMPLE,
+    CreateSiteRequest,
+    GeneratedSitesResponse,
+    SiteGenerationRequest,
+    SiteResponse,
+    UserDetailsResponse,
+)
 from site_generation import stream_generated_site
 
 users_router = APIRouter(prefix="/frontend-api/users", tags=["Users"])
 sites_router = APIRouter(prefix="/frontend-api/sites", tags=["Sites"])
 
 
-@users_router.get("/me", response_model=UserMe)
+@users_router.get("/me", response_model=UserDetailsResponse)
 def get_current_user():
     """Получить учетные данные пользователя"""
     return {
@@ -23,14 +30,14 @@ def get_current_user():
     }
 
 
-@sites_router.get("/my", response_model=SiteList)
+@sites_router.get("/my", response_model=GeneratedSitesResponse)
 def get_my_sites():
     """Получить список сгенерированных сайтов текущего пользователя"""
     return {"sites": [SITE_EXAMPLE]}
 
 
-@sites_router.post("/create", response_model=Site)
-def create_site(payload: SiteCreateIn):
+@sites_router.post("/create", response_model=SiteResponse)
+def create_site(payload: CreateSiteRequest):
     """Создать сайт"""
     return {
         **SITE_EXAMPLE,
@@ -52,7 +59,7 @@ def create_site(payload: SiteCreateIn):
 async def generate_site(
     request: Request,
     site_id: Annotated[int, FastPath(gt=0, title="ID сайта")],
-    payload: SiteGenerateIn,
+    payload: SiteGenerationRequest,
 ):
     return StreamingResponse(
         stream_generated_site(
@@ -64,7 +71,7 @@ async def generate_site(
     )
 
 
-@sites_router.get("/{site_id}", response_model=Site)
+@sites_router.get("/{site_id}", response_model=SiteResponse)
 def get_site(site_id: Annotated[int, FastPath(gt=0, title="ID сайта")]):
     """Получить сайт"""
     return {**SITE_EXAMPLE, "id": site_id}
