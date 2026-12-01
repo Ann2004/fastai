@@ -9,6 +9,7 @@ from pydantic import (
     PositiveInt,
     StringConstraints,
 )
+from pydantic.alias_generators import to_camel
 
 from urls import HTML_CODE_DOWNLOAD_URL, HTML_CODE_URL, SCREENSHOT_URL
 
@@ -18,15 +19,24 @@ SiteTitle = Annotated[
 ]
 
 
-class UserMe(BaseModel):
+class CamelModel(BaseModel):
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
+    )
+
+
+class UserMe(CamelModel):
     email: EmailStr = Field(description="Email пользователя")
-    isActive: bool = Field(description="Активен ли аккаунт")
-    profileId: str = Field(description="ID профиля")
-    registeredAt: datetime = Field(description="Дата регистрации")
-    updatedAt: datetime = Field(description="Дата обновления")
+    is_active: bool = Field(description="Активен ли аккаунт")
+    profile_id: str = Field(description="ID профиля")
+    registered_at: datetime = Field(description="Дата регистрации")
+    updated_at: datetime = Field(description="Дата обновления")
     username: str = Field(max_length=30, description="Имя пользователя")
 
     model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
         json_schema_extra={
             "examples": [
                 {
@@ -54,24 +64,28 @@ SITE_EXAMPLE = {
 }
 
 
-class Site(BaseModel):
-    createdAt: datetime = Field(description="Дата создания")
-    htmlCodeDownloadUrl: str = Field(description="URL для скачивания HTML")
-    htmlCodeUrl: str = Field(description="URL HTML-кода")
+class Site(CamelModel):
+    created_at: datetime = Field(description="Дата создания")
+    html_code_download_url: str = Field(description="URL для скачивания HTML")
+    html_code_url: str = Field(description="URL HTML-кода")
     id: PositiveInt = Field(description="ID сайта")
     prompt: str = Field(description="Промпт генерации")
-    screenshotUrl: str = Field(description="URL скриншота")
+    screenshot_url: str = Field(description="URL скриншота")
     title: SiteTitle = Field(description="Заголовок сайта")
-    updatedAt: datetime = Field(description="Дата обновления")
+    updated_at: datetime = Field(description="Дата обновления")
 
-    model_config = ConfigDict(json_schema_extra={"examples": [SITE_EXAMPLE]})
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
+        json_schema_extra={"examples": [SITE_EXAMPLE]},
+    )
 
 
-class SiteList(BaseModel):
+class SiteList(CamelModel):
     sites: list[Site]
 
 
-class SiteCreateIn(BaseModel):
+class SiteCreateIn(CamelModel):
     prompt: str = Field(description="Промпт генерации")
     title: SiteTitle | None = Field(
         default=None,
@@ -79,6 +93,8 @@ class SiteCreateIn(BaseModel):
     )
 
     model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
         json_schema_extra={
             "examples": [
                 {
@@ -90,10 +106,12 @@ class SiteCreateIn(BaseModel):
     )
 
 
-class SiteGenerateIn(BaseModel):
+class SiteGenerateIn(CamelModel):
     prompt: str = Field(description="Промпт генерации")
 
     model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
         json_schema_extra={
             "examples": [{"prompt": "Сайт любителей играть в домино"}],
         },
