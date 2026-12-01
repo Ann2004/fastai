@@ -1,8 +1,5 @@
 import logging
-import os
-import tempfile
 from collections.abc import AsyncGenerator
-from pathlib import Path
 
 import anyio
 import httpx
@@ -13,26 +10,7 @@ from urls import SITE_HTML_KEY, SITE_SCREENSHOT_KEY
 
 logger = logging.getLogger("app.site_generation")
 
-BASE_DIR = Path(__file__).resolve().parent
-GENERATED_HTML = BASE_DIR / "index.html"
 SCREENSHOT_CONTENT_TYPE = SCREENSHOT_MIME[settings.gotenberg.screenshot_format]
-
-
-def _atomic_write_text(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=".index-", suffix=".html", dir=str(path.parent))
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(text)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp_name, path)
-    except BaseException:
-        try:
-            os.unlink(tmp_name)
-        except FileNotFoundError:
-            pass
-        raise
 
 
 async def _make_screenshot(client: httpx.AsyncClient, html: str) -> bytes:
@@ -148,12 +126,6 @@ async def stream_generated_site(
 
         if html_to_save is not None:
             with anyio.CancelScope(shield=True):
-                try:
-                    _atomic_write_text(GENERATED_HTML, html_to_save)
-                    logger.info("HTML сохранён в %s (%d байт)", GENERATED_HTML, len(html_to_save))
-                except Exception:
-                    logger.exception("Не удалось сохранить %s", GENERATED_HTML)
-
                 try:
                     await s3_client.put_object(
                         Bucket=settings.s3.bucket,

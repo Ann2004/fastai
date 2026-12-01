@@ -6,6 +6,7 @@ from pydantic import (
     ConfigDict,
     EmailStr,
     Field,
+    HttpUrl,
     PositiveInt,
     StringConstraints,
 )
@@ -66,11 +67,11 @@ SITE_EXAMPLE = {
 
 class SiteResponse(CamelModel):
     created_at: datetime = Field(description="Дата создания")
-    html_code_download_url: str = Field(description="URL для скачивания HTML")
-    html_code_url: str = Field(description="URL HTML-кода")
+    html_code_download_url: HttpUrl | None = Field(description="URL для скачивания HTML")
+    html_code_url: HttpUrl | None = Field(description="URL HTML-кода")
     id: PositiveInt = Field(description="ID сайта")
     prompt: str = Field(description="Промпт генерации")
-    screenshot_url: str = Field(description="URL скриншота")
+    screenshot_url: HttpUrl | None = Field(description="URL скриншота")
     title: SiteTitle = Field(description="Заголовок сайта")
     updated_at: datetime = Field(description="Дата обновления")
 
